@@ -402,22 +402,70 @@ export function SubmitButton({
   )
 }
 
-/** Shared submit handling until a backend endpoint exists. */
-export function useFormSubmit() {
+/** Posts the form to /api/forms; success shows only once the email is sent. */
+export function useFormSubmit(form: "contact" | "careers") {
   const [status, setStatus] = useState<"idle" | "pending" | "sent">("idle")
+  const [error, setError] = useState<string>()
 
   async function onSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (status === "pending") return
     // Grab the form now: React clears currentTarget once the handler yields
-    const form = event.currentTarget
+    const element = event.currentTarget
+    const data = new FormData(element)
+    data.set("form", form)
     setStatus("pending")
-    // TODO: POST new FormData(form) to the real endpoint.
-    await new Promise((resolve) => setTimeout(resolve, 600))
-    form.reset()
-    setStatus("sent")
+    setError(undefined)
+    try {
+      const res = await fetch("/api/forms", { method: "POST", body: data })
+      const body = await res.json().catch(() => null)
+      if (!res.ok || !body?.ok)
+        throw new Error(body?.error ?? "The form could not be sent.")
+      element.reset()
+      setStatus("sent")
+    } catch (err) {
+      // Keep what the visitor typed so they can retry
+      setError(
+        err instanceof Error && !(err instanceof TypeError)
+          ? err.message
+          : "The form could not be sent. Check your connection and try again."
+      )
+      setStatus("idle")
+    }
   }
 
-  return { status, onSubmit }
+  return { status, error, onSubmit }
+}
+
+/** Off-screen field that people never see; bots fill it in. */
+export function BotTrap() {
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute -left-[9999px] size-px overflow-hidden"
+    >
+      <input type="text" name="mi_hp" tabIndex={-1} autoComplete="off" />
+    </div>
+  )
+}
+
+export function FormError({
+  message,
+  email,
+}: {
+  message?: string
+  email: string
+}) {
+  if (!message) return null
+  return (
+    <p role="alert" className="text-body-sm text-destructive">
+      {message} You can also email us at{" "}
+      <a href={`mailto:${email}`} className="underline">
+        {email}
+      </a>
+      .
+    </p>
+  )
 }
 
 export function FormSuccess({ children }: { children: ReactNode }) {

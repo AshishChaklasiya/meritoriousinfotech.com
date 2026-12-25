@@ -48,6 +48,8 @@ export function constructMetadata({
     authors: [{ name: siteConfig.name }],
     creator: siteConfig.name,
     metadataBase: new URL(siteConfig.url),
+    // Same Search Console token as the old WordPress site
+    verification: { google: "pJ1ESE0tW7jJwOKyIck7luh884Lyp6LEMOEmHLpMSlM" },
     alternates: {
       canonical: canonicalUrl,
     },

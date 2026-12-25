@@ -21,7 +21,7 @@ const FILTERS: { value: Filter; label: string; count: number }[] = [
     value: category,
     label: category,
     count: PORTFOLIO.filter((project) => project.category === category).length,
-  })),
+  })).filter((item) => item.count > 0),
 ]
 
 /* Cards that stay glide to their new cell; new ones deal in, in order; the

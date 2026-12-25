@@ -82,8 +82,9 @@ const MESSAGES_APP: PortfolioProject = {
   slug: "messages-app",
   title: "Messages App",
   category: "Mobile App Development",
-  summary: SUMMARY_B,
-  image: CARD_IMAGE,
+  summary:
+    "A messaging app for texts, voice calls and sharing photos, videos and files.",
+  image: SCREENSHOT,
   heroTitle: { before: "Messages App – Texting ", highlight: "App" },
   stats: DEFAULT_STATS,
   screenshot: SCREENSHOT,
@@ -175,19 +176,15 @@ const PLACEHOLDERS: PortfolioProject[] = (
   }
 })
 
-// First row mirrors the Figma grid (Calendar, Calculator, Translated).
-export const PORTFOLIO: PortfolioProject[] = [
-  ...PLACEHOLDERS.slice(0, 3),
-  MESSAGES_APP,
-  ...PLACEHOLDERS.slice(3),
-]
+/** Placeholder projects stay hidden; replace them with real case studies. */
+const SHOW_PLACEHOLDERS: boolean = false
 
-/** Home and detail pages feature these three. */
-export const FEATURED_SLUGS = [
-  "calendar-2025",
-  "calculator-2026",
-  "translated-app",
-]
+export const PORTFOLIO: PortfolioProject[] = SHOW_PLACEHOLDERS
+  ? [...PLACEHOLDERS.slice(0, 3), MESSAGES_APP, ...PLACEHOLDERS.slice(3)]
+  : [MESSAGES_APP]
+
+/** Home and detail pages feature up to three projects. */
+export const FEATURED_SLUGS = PORTFOLIO.slice(0, 3).map(({ slug }) => slug)
 
 export function getProject(slug: string) {
   return PORTFOLIO.find((project) => project.slug === slug)

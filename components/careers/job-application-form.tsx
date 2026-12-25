@@ -1,7 +1,9 @@
 "use client"
 
 import {
+  BotTrap,
   FileField,
+  FormError,
   FormSuccess,
   PhoneField,
   SubmitButton,
@@ -9,10 +11,11 @@ import {
   TextField,
   useFormSubmit,
 } from "@/components/ui/form-controls"
+import { CONTACT } from "@/lib/content/company"
 
 /** Figma "Form - Job application form" (Job Detail sidebar). */
 export function JobApplicationForm({ jobTitle }: { jobTitle: string }) {
-  const { status, onSubmit } = useFormSubmit()
+  const { status, error, onSubmit } = useFormSubmit("careers")
 
   return (
     <form
@@ -22,6 +25,7 @@ export function JobApplicationForm({ jobTitle }: { jobTitle: string }) {
       className="flex scroll-mt-28 flex-col gap-5 border border-divider bg-surface p-5 sm:p-7"
     >
       <input type="hidden" name="role" value={jobTitle} />
+      <BotTrap />
       <div className="flex flex-col gap-1">
         <h2
           id="apply-title"
@@ -69,9 +73,12 @@ export function JobApplicationForm({ jobTitle }: { jobTitle: string }) {
           soon.
         </FormSuccess>
       ) : (
-        <SubmitButton pending={status === "pending"}>
-          Submit Application
-        </SubmitButton>
+        <>
+          <FormError message={error} email={CONTACT.emails.hr} />
+          <SubmitButton pending={status === "pending"}>
+            Submit Application
+          </SubmitButton>
+        </>
       )}
     </form>
   )

@@ -1,7 +1,9 @@
 "use client"
 
 import {
+  BotTrap,
   CheckboxField,
+  FormError,
   FormSuccess,
   SelectField,
   SubmitButton,
@@ -9,6 +11,7 @@ import {
   TextField,
   useFormSubmit,
 } from "@/components/ui/form-controls"
+import { CONTACT } from "@/lib/content/company"
 import { cn } from "@/lib/utils"
 
 const NEEDS = [
@@ -38,7 +41,7 @@ const TIMELINES = [
 
 /** Project enquiry: who you are, what you need, budget and timing. */
 export function ContactForm({ className }: { className?: string }) {
-  const { status, onSubmit } = useFormSubmit()
+  const { status, error, onSubmit } = useFormSubmit("contact")
 
   return (
     <form
@@ -49,6 +52,7 @@ export function ContactForm({ className }: { className?: string }) {
         className
       )}
     >
+      <BotTrap />
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField
           label="Name"
@@ -107,6 +111,7 @@ export function ContactForm({ className }: { className?: string }) {
         </FormSuccess>
       ) : (
         <div className="flex flex-col gap-3">
+          <FormError message={error} email={CONTACT.emails.business} />
           <SubmitButton pending={status === "pending"}>
             Send and get an estimate
           </SubmitButton>

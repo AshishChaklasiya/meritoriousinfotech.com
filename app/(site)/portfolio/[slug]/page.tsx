@@ -164,7 +164,7 @@ export default async function PortfolioDetailPage({
         </div>
       </section>
 
-      <MorePortfolioSection projects={related} />
+      {related.length > 0 && <MorePortfolioSection projects={related} />}
     </>
   )
 }
