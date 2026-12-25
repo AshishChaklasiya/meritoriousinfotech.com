@@ -1,3 +1,5 @@
+import projects from "@/lib/content/portfolio-projects.json"
+
 export const PORTFOLIO_CATEGORIES = [
   "Mobile App Development",
   "React Native",
@@ -13,9 +15,13 @@ export type PortfolioStat = {
   rating?: boolean
 }
 
-export type PortfolioBlock =
-  | { heading: string; items: { label: string; text: string }[] }
-  | { heading: string; paragraph: string }
+export type PortfolioBlock = {
+  heading: string
+  paragraph?: string
+  items?: { label?: string; text: string }[]
+  /** Text that follows the list */
+  after?: string
+}
 
 export type PortfolioProject = {
   slug: string
@@ -28,55 +34,20 @@ export type PortfolioProject = {
   heroTitle: { before: string; highlight: string }
   stats: PortfolioStat[]
   screenshot: string
+  /** "contain" for square app icons and logos */
+  imageFit?: "cover" | "contain"
+  /** Store page or live website */
+  link?: string
   intro: string
   blocks: PortfolioBlock[]
 }
 
-// Placeholder projects — replace with real case studies.
-const CARD_IMAGE = "/images/home/portfolio-placeholder.jpg"
 const SCREENSHOT = "/images/portfolio/messages-app.png"
-const SUMMARY_A =
-  "Techniques for constructing distributed, resilient cloud database backends that scale horizontally under heavy traffic surges."
-const SUMMARY_B =
-  "Tailored engineering solutions that combine technical precision, modular frontend scaffolding, and high-velocity sprints."
-
 const DEFAULT_STATS: PortfolioStat[] = [
   { value: "4", label: "397 Reviews", rating: true },
   { value: "50K", label: "Downloads" },
   { value: "12+", label: "Rated for 12+" },
 ]
-
-function placeholderDetail(name: string) {
-  return {
-    stats: DEFAULT_STATS,
-    screenshot: SCREENSHOT,
-    intro: `${name} is a placeholder case study. Replace this copy with an overview of the client's goals, the product we built together and the results it delivered.`,
-    blocks: [
-      {
-        heading: "Key Features:",
-        items: [
-          {
-            label: "Feature One",
-            text: "Short description of a headline feature and the problem it solves.",
-          },
-          {
-            label: "Feature Two",
-            text: "Short description of a second feature and why users love it.",
-          },
-          {
-            label: "Feature Three",
-            text: "Short description of a third feature and its business impact.",
-          },
-        ],
-      },
-      {
-        heading: "Outcome:",
-        paragraph:
-          "Summarise the measurable outcome of the project here — adoption, performance or revenue improvements.",
-      },
-    ] satisfies PortfolioBlock[],
-  }
-}
 
 const MESSAGES_APP: PortfolioProject = {
   slug: "messages-app",
@@ -149,42 +120,18 @@ const MESSAGES_APP: PortfolioProject = {
   ],
 }
 
-const PLACEHOLDERS: PortfolioProject[] = (
-  [
-    ["calendar-2025", "Calendar 2025", "Mobile App Development", SUMMARY_A],
-    ["calculator-2026", "Calculator 2026", "Mobile App Development", SUMMARY_B],
-    ["translated-app", "Translated App", "React Native", SUMMARY_B],
-    ["fitness-tracker", "Fitness Tracker", "Mobile App Development", SUMMARY_A],
-    ["expense-manager", "Expense Manager", "React Native", SUMMARY_B],
-    ["recipe-book", "Recipe Book", "Mobile App Development", SUMMARY_A],
-    ["travel-planner", "Travel Planner", "React Native", SUMMARY_B],
-    ["agency-website", "Agency Website", "Website", SUMMARY_A],
-  ] as const
-).map(([slug, title, category, summary]) => {
-  const words = title.split(" ")
-  return {
-    slug,
-    title,
-    category,
-    summary,
-    image: CARD_IMAGE,
-    heroTitle: {
-      before: words.slice(0, -1).join(" ") + (words.length > 1 ? " " : ""),
-      highlight: words[words.length - 1],
-    },
-    ...placeholderDetail(title),
-  }
-})
-
-/** Placeholder projects stay hidden; replace them with real case studies. */
-const SHOW_PLACEHOLDERS: boolean = false
-
-export const PORTFOLIO: PortfolioProject[] = SHOW_PLACEHOLDERS
-  ? [...PLACEHOLDERS.slice(0, 3), MESSAGES_APP, ...PLACEHOLDERS.slice(3)]
-  : [MESSAGES_APP]
+/** Real projects carried over from the previous website. */
+export const PORTFOLIO: PortfolioProject[] = [
+  MESSAGES_APP,
+  ...(projects as PortfolioProject[]),
+]
 
 /** Home and detail pages feature up to three projects. */
-export const FEATURED_SLUGS = PORTFOLIO.slice(0, 3).map(({ slug }) => slug)
+export const FEATURED_SLUGS = [
+  "messages-app",
+  "ai-drawing-trace-and-draw",
+  "ark-packaging-enterprises-e-commerce-website",
+]
 
 export function getProject(slug: string) {
   return PORTFOLIO.find((project) => project.slug === slug)

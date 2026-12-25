@@ -7,6 +7,7 @@ import {
   PORTFOLIO,
   type PortfolioProject,
 } from "@/lib/content/portfolio"
+import { cn } from "@/lib/utils"
 
 export const FEATURED_PROJECTS = FEATURED_SLUGS.map(
   (slug) => PORTFOLIO.find((project) => project.slug === slug)!
@@ -46,7 +47,12 @@ export function PortfolioCard({ project }: { project: PortfolioProject }) {
                 alt={`${project.title} project preview`}
                 fill
                 sizes="(min-width: 1024px) 416px, (min-width: 768px) 50vw, 100vw"
-                className="object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.04]"
+                className={cn(
+                  project.imageFit === "contain"
+                    ? "bg-canvas object-contain p-4"
+                    : "object-cover object-top",
+                  "transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.04]"
+                )}
               />
             </div>
           </div>

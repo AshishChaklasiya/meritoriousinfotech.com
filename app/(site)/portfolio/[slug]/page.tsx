@@ -83,31 +83,45 @@ export default async function PortfolioDetailPage({
                   {project.heroTitle.highlight}
                 </span>
               </h1>
-              <dl
-                data-anim="stagger"
-                data-delay="0.4"
-                className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-3.5"
-              >
-                {project.stats.map((stat) => (
-                  <div
-                    key={stat.label}
-                    className="flex min-w-0 flex-col-reverse justify-end gap-1 border border-divider bg-surface px-3 py-2 sm:min-w-[150px] sm:gap-1.5 sm:px-[21px]"
-                  >
-                    <dt className="text-xs leading-5 text-grey-1 sm:text-body-sm sm:leading-[22.75px]">
-                      {stat.label}
-                    </dt>
-                    <dd className="flex items-center gap-1 text-lg leading-[27.5px] font-semibold text-ink sm:text-xl">
-                      {stat.value}
-                      {stat.rating && (
-                        <>
-                          <StarIcon className="size-4 text-star" />
-                          <span className="sr-only">out of 5 stars</span>
-                        </>
-                      )}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              {project.stats.length > 0 && (
+                <dl
+                  data-anim="stagger"
+                  data-delay="0.4"
+                  className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-3.5"
+                >
+                  {project.stats.map((stat) => (
+                    <div
+                      key={stat.label}
+                      className="flex min-w-0 flex-col-reverse justify-end gap-1 border border-divider bg-surface px-3 py-2 sm:min-w-[150px] sm:gap-1.5 sm:px-[21px]"
+                    >
+                      <dt className="text-xs leading-5 text-grey-1 sm:text-body-sm sm:leading-[22.75px]">
+                        {stat.label}
+                      </dt>
+                      <dd className="flex items-center gap-1 text-lg leading-[27.5px] font-semibold text-ink sm:text-xl">
+                        {stat.value}
+                        {stat.rating && (
+                          <>
+                            <StarIcon className="size-4 text-star" />
+                            <span className="sr-only">out of 5 stars</span>
+                          </>
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {project.link && (
+                <a
+                  href={project.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="self-start text-base font-medium text-brand underline underline-offset-4"
+                >
+                  {project.category === "Website"
+                    ? "Visit website"
+                    : "View in app store"}
+                </a>
+              )}
             </div>
           </div>
 
@@ -129,7 +143,11 @@ export default async function PortfolioDetailPage({
                 fill
                 priority
                 sizes="(min-width: 1024px) 502px, 100vw"
-                className="object-cover"
+                className={
+                  project.imageFit === "contain"
+                    ? "object-contain p-4"
+                    : "object-cover"
+                }
               />
             </div>
           </div>
@@ -146,18 +164,22 @@ export default async function PortfolioDetailPage({
             {project.blocks.map((block) => (
               <div key={block.heading}>
                 <ContentHeading>{block.heading}</ContentHeading>
-                {"items" in block ? (
+                {block.paragraph && <p className="pt-3.5">{block.paragraph}</p>}
+                {block.items && (
                   <ul className="list-disc pt-3.5 pl-6">
                     {block.items.map((item) => (
-                      <li key={item.label}>
-                        <strong className="font-semibold">{item.label}:</strong>{" "}
+                      <li key={item.label ?? item.text}>
+                        {item.label && (
+                          <strong className="font-semibold">
+                            {item.label}:{" "}
+                          </strong>
+                        )}
                         {item.text}
                       </li>
                     ))}
                   </ul>
-                ) : (
-                  <p className="pt-3.5">{block.paragraph}</p>
                 )}
+                {block.after && <p className="pt-3.5">{block.after}</p>}
               </div>
             ))}
           </ContentCard>
