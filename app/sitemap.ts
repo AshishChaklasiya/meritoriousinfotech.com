@@ -25,6 +25,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...PORTFOLIO.map((project) => `/portfolio/${project.slug}`),
     "/technologies",
     "/contact",
+    "/privacypolicy",
+    "/terms",
   ].map((route) => ({
     url: `${siteConfig.url}${route}`,
     lastModified: new Date().toISOString(),
