@@ -2,7 +2,9 @@
 
 import {
   CheckboxField,
+  FormError,
   FormSuccess,
+  Honeypot,
   SelectField,
   SubmitButton,
   TextAreaField,
@@ -38,7 +40,7 @@ const TIMELINES = [
 
 /** Project enquiry: who you are, what you need, budget and timing. */
 export function ContactForm({ className }: { className?: string }) {
-  const { status, onSubmit } = useFormSubmit()
+  const { status, error, onSubmit } = useFormSubmit()
 
   return (
     <form
@@ -99,6 +101,8 @@ export function ContactForm({ className }: { className?: string }) {
         required
       />
       <CheckboxField label="Send me an NDA before we talk" name="nda" />
+      <Honeypot />
+      <FormError>{error}</FormError>
 
       {status === "sent" ? (
         <FormSuccess>

@@ -15,6 +15,7 @@ import {
   UploadIcon,
 } from "@/components/icons"
 import { Button } from "@/components/ui/button"
+import { CONTACT } from "@/lib/content/company"
 import { EASE_OUT, POP } from "@/lib/motion/motion"
 import { cn } from "@/lib/utils"
 
@@ -25,6 +26,8 @@ import { cn } from "@/lib/utils"
    indicator dot appears; a filled valid field shows a quiet check; an invalid
    submit shakes the field once and reveals an inline message (linked via
    aria-describedby) instead of the browser bubble. */
+
+const SEND_FAILED = `Sorry, your message could not be sent. Please try again or email ${CONTACT.emails.business}.`
 
 const fieldClass = "group/field flex flex-col gap-[9px]"
 
@@ -402,22 +405,60 @@ export function SubmitButton({
   )
 }
 
-/** Shared submit handling until a backend endpoint exists. */
+/** Posts the form to /api/enquiry; entries are kept if sending fails. */
 export function useFormSubmit() {
   const [status, setStatus] = useState<"idle" | "pending" | "sent">("idle")
+  const [error, setError] = useState<string>()
 
   async function onSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault()
     // Grab the form now: React clears currentTarget once the handler yields
     const form = event.currentTarget
     setStatus("pending")
-    // TODO: POST new FormData(form) to the real endpoint.
-    await new Promise((resolve) => setTimeout(resolve, 600))
+    setError(undefined)
+    try {
+      const response = await fetch("/api/enquiry", {
+        method: "POST",
+        body: new FormData(form),
+      })
+      if (!response.ok) {
+        const body = await response.json().catch(() => null)
+        setError(body?.error ?? SEND_FAILED)
+        setStatus("idle")
+        return
+      }
+    } catch {
+      setError(SEND_FAILED)
+      setStatus("idle")
+      return
+    }
     form.reset()
     setStatus("sent")
   }
 
-  return { status, onSubmit }
+  return { status, error, onSubmit }
+}
+
+export function FormError({ children }: { children?: ReactNode }) {
+  return (
+    <p role="alert" className="text-body-sm text-destructive empty:hidden">
+      {children}
+    </p>
+  )
+}
+
+/** Spam trap: hidden from people, filled in by bots, rejected by the API. */
+export function Honeypot() {
+  return (
+    <input
+      type="text"
+      name="leave_blank"
+      tabIndex={-1}
+      autoComplete="off"
+      aria-hidden="true"
+      className="hidden"
+    />
+  )
 }
 
 export function FormSuccess({ children }: { children: ReactNode }) {

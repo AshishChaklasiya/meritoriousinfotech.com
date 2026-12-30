@@ -2,7 +2,9 @@
 
 import {
   FileField,
+  FormError,
   FormSuccess,
+  Honeypot,
   PhoneField,
   SubmitButton,
   TextAreaField,
@@ -12,7 +14,7 @@ import {
 
 /** Figma "Form - Job application form" (Job Detail sidebar). */
 export function JobApplicationForm({ jobTitle }: { jobTitle: string }) {
-  const { status, onSubmit } = useFormSubmit()
+  const { status, error, onSubmit } = useFormSubmit()
 
   return (
     <form
@@ -62,6 +64,9 @@ export function JobApplicationForm({ jobTitle }: { jobTitle: string }) {
         hint="Accepted formats: PDF, DOC, DOCX · Max 5MB"
         required
       />
+
+      <Honeypot />
+      <FormError>{error}</FormError>
 
       {status === "sent" ? (
         <FormSuccess>

@@ -33,6 +33,11 @@ const HELPFUL_LINKS = [
   { label: "Careers", href: "/careers" },
 ]
 
+const LEGAL_LINKS = [
+  { label: "Privacy Policy", href: "/privacypolicy" },
+  { label: "Terms & Conditions", href: "/terms" },
+]
+
 const CONTACT_GROUPS = [
   {
     title: "For Business",
@@ -264,9 +269,25 @@ export function SiteFooter() {
 
           <div className="relative flex items-center justify-between gap-6 pt-8">
             <TraceLine tone="dark" className="absolute inset-x-0 top-0" />
-            <p className="text-body-sm text-grey-2">
-              © {year} MERITORIOUS INFOTECH. ALL RIGHTS RESERVED.
-            </p>
+            <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-6">
+              <p className="text-body-sm text-grey-2">
+                © {year} MERITORIOUS INFOTECH. ALL RIGHTS RESERVED.
+              </p>
+              <nav aria-label="Legal">
+                <ul className="flex flex-wrap gap-x-6 gap-y-2 text-body-sm">
+                  {LEGAL_LINKS.map((link) => (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        className="text-grey-2 transition-colors hover:text-snow"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
             <a
               href="#top"
               aria-label="Back to top"
